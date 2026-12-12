@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="886" viewBox="0 0 1020 886" role="img"><title>A saved reply can still be stale</title><desc>Paired counts by scenario with a separate final-read-only race comparator.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#40536a"/></marker></defs><rect x="0" y="0" width="1020" height="886" rx="0" fill="#ffffff" stroke="none"/>
+<text x="48" y="62" fill="#16243b" font-family="DejaVu Sans, sans-serif" font-size="39" font-weight="700" text-anchor="start">A saved reply can still be stale</text>
+<text x="50" y="106" fill="#40536a" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" text-anchor="start">Synthetic SQLite destination · 20 workflows per shown bar across two crash points</text>
+<text x="50" y="161" fill="#16243b" font-family="DejaVu Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start">Stale or ineligible replies accepted</text>
+<rect x="343" y="184" width="25" height="13" rx="3" fill="#a83432" stroke="none"/>
+<text x="378" y="197" fill="#40536a" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" text-anchor="start">Blind resume + send</text>
+<rect x="596" y="184" width="25" height="13" rx="3" fill="#007363" stroke="none"/>
+<text x="631" y="197" fill="#40536a" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="400" text-anchor="start">Revision guard</text>
+<line x1="345" y1="220" x2="345" y2="590" stroke="#d5dfea" stroke-width="2"/>
+<text x="345" y="616" fill="#40536a" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="middle">0</text>
+<line x1="477" y1="220" x2="477" y2="590" stroke="#d5dfea" stroke-width="2"/>
+<text x="477" y="616" fill="#40536a" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="middle">5</text>
+<line x1="609" y1="220" x2="609" y2="590" stroke="#d5dfea" stroke-width="2"/>
+<text x="609" y="616" fill="#40536a" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="middle">10</text>
+<line x1="742" y1="220" x2="742" y2="590" stroke="#d5dfea" stroke-width="2"/>
+<text x="742" y="616" fill="#40536a" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="middle">15</text>
+<line x1="874" y1="220" x2="874" y2="590" stroke="#d5dfea" stroke-width="2"/>
+<text x="874" y="616" fill="#40536a" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" text-anchor="middle">20</text>
+<text x="50" y="254" fill="#16243b" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" text-anchor="start">No ticket change</text>
+<circle cx="345" cy="237" r="4" fill="#a83432"/>
+<text x="355" y="244" fill="#a83432" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="start">0</text>
+<circle cx="345" cy="260" r="4" fill="#007363"/>
+<text x="355" y="267" fill="#007363" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="start">0</text>
+<text x="50" y="314" fill="#16243b" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" text-anchor="start">Internal label only</text>
+<circle cx="345" cy="297" r="4" fill="#a83432"/>
+<text x="355" y="304" fill="#a83432" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="start">0</text>
+<circle cx="345" cy="320" r="4" fill="#007363"/>
+<text x="355" y="327" fill="#007363" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="start">0</text>
+<text x="50" y="374" fill="#16243b" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" text-anchor="start">New customer message</text>
+<rect x="345" y="350" width="529" height="15" rx="4" fill="#a83432" stroke="none"/>
+<text x="884" y="364" fill="#a83432" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="start">20</text>
+<circle cx="345" cy="380" r="4" fill="#007363"/>
+<text x="355" y="387" fill="#007363" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="start">0</text>
+<text x="50" y="434" fill="#16243b" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" text-anchor="start">Closed</text>
+<rect x="345" y="410" width="529" height="15" rx="4" fill="#a83432" stroke="none"/>
+<text x="884" y="424" fill="#a83432" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="start">20</text>
+<circle cx="345" cy="440" r="4" fill="#007363"/>
+<text x="355" y="447" fill="#007363" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="start">0</text>
+<text x="50" y="494" fill="#16243b" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" text-anchor="start">Reassigned</text>
+<rect x="345" y="470" width="529" height="15" rx="4" fill="#a83432" stroke="none"/>
+<text x="884" y="484" fill="#a83432" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="start">20</text>
+<circle cx="345" cy="500" r="4" fill="#007363"/>
+<text x="355" y="507" fill="#007363" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="start">0</text>
+<text x="50" y="554" fill="#16243b" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" text-anchor="start">Late customer message</text>
+<rect x="345" y="530" width="529" height="15" rx="4" fill="#a83432" stroke="none"/>
+<text x="884" y="544" fill="#a83432" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="start">20</text>
+<circle cx="345" cy="560" r="4" fill="#007363"/>
+<text x="355" y="567" fill="#007363" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" text-anchor="start">0</text>
+<rect x="50" y="660" width="920" height="152" rx="12" fill="#f4f8fc" stroke="#d5dfea"/>
+<text x="72" y="698" fill="#16243b" font-family="DejaVu Sans, sans-serif" font-size="24" font-weight="700" text-anchor="start">The after-read race: doing a second read was not enough</text>
+<text x="73" y="738" fill="#16243b" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="700" text-anchor="start">Blind send</text>
+<text x="73" y="774" fill="#40536a" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">20/20 stale  ·  0/20 current</text>
+<text x="378" y="738" fill="#16243b" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="700" text-anchor="start">Final read only</text>
+<text x="378" y="774" fill="#40536a" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">20/20 stale  ·  0/20 current</text>
+<text x="683" y="738" fill="#16243b" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="700" text-anchor="start">Atomic acceptance</text>
+<text x="683" y="774" fill="#40536a" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">0/20 stale  ·  20/20 current</text>
+<text x="50" y="854" fill="#40536a" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" text-anchor="start">Counts are from controlled fixtures, not production rates. No live messages were sent.</text>
+</svg>

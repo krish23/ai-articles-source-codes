@@ -1,0 +1,25 @@
+# Downloaded weights and local runtimes
+.venv/
+venv/
+models/
+*.gguf
+*.gguf.part
+*.safetensors
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Generated trials and local databases
+output*/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.db-shm
+*.db-wal
+
+# Local configuration and credentials
+.env
+.env.*
+*.pem
+*.key
