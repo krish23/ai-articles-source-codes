@@ -1,19 +1,23 @@
-# A saved AI reply can still be stale
+# Recovering a Customer Support Workflow with LangGraph Checkpoints
 
-A support app restarts with a saved draft for **“Where is my parcel?”** But the customer has since asked **“Please fix my delivery address.”** The checkpoint can still be recovered correctly. The question is whether the app should use it.
+A customer asks **“Where is my parcel?”** The support workflow crashes. While the app is down, the customer adds **“Please fix my delivery address.”** When the app restarts, which saved model results can it still use?
 
-We ran a sequential LangGraph support workflow with **four distinct real local model files**. We ended only the application process at known checkpoint boundaries, changed the fixture ticket where specified, then restarted the app. A SQLite record stands in for actual destination acceptance. **No customer, network messaging API, paid inference, or live ticketing system was used.**
+This demo runs **four distinct local models on CPU** in a sequential LangGraph workflow. It compares resuming saved work with starting over and checks what happens when the customer changes the request during recovery.
+
+The model calls are real. The tickets and helpdesk are simulated. Only the workflow app exits during each crash test. The inference worker stays running. The simulated helpdesk records its acceptance decision in SQLite. No messages are sent to customers.
+
+This repository covers the checkpoint experiment. The separate follow-up using a LangGraph Store for customer preferences is outside this demo.
 
 ![Reference flow](evidence/ticket-revision-workflow.svg)
 
 ## The two checks solve different problems
 
-1. **Before resuming:** Compare the old thread's ticket revision with the authoritative ticket. Resume a matching open, owned ticket. For a relevant customer change, abandon the old thread and run a thread keyed to the new semantic revision. If the ticket is closed or no longer owned by the automation, do not auto-send. The old history remains available for audit; we do not modify or implicitly invalidate it.
-2. **At acceptance:** Pass the expected ticket ID, semantic revision and owner to the destination. The fixture rechecks them, along with open status and automation ownership, in a SQLite `BEGIN IMMEDIATE` transaction that also records the acceptance or rejection. This is a **compare and accept** operation. A stale rejection triggers another authoritative read and, if still eligible, a single attempt to rebuild and submit against the new revision. The bounded retry is not a liveness guarantee.
+1. **Before resuming**, the app compares the ticket ID, revision and owner saved in the checkpoint with the live ticket. If the ticket is open, assigned to automation and still matches, the app resumes the original thread. If the customer changed the request and automation can still reply, the app starts a fresh thread and runs all four models with the updated ticket. A closed or reassigned ticket stops the workflow. The original thread remains available for inspection.
+2. **At acceptance**, the simulated helpdesk checks the proposal's ticket ID, revision and owner against the live ticket and confirms that it is still open and assigned to automation. It performs the check and records its decision in one SQLite `BEGIN IMMEDIATE` transaction. If a newer revision invalidates the proposal, the app can rebuild once while the ticket remains eligible. Further changes can leave the reply on hold.
 
-A caller-side final read alone leaves a gap before transmission. To isolate it, one arm passes the final read at revision 1, then a separate process commits the new message before the simulated destination is called. The blind destination still accepts the obsolete proposal; the guarded destination checks under the transaction instead. The same update is inserted before acceptance in the no-final-read baseline. The conditional destination protects the effect; the earlier guard prevents needless work and unnecessary attempts.
+The second check covers a gap the first one cannot close. In the late-update test, the app reads revision 1 and a separate process commits revision 2 immediately before the helpdesk receives the proposal. The experiment compares a final read alone with checking the ticket inside the acceptance transaction.
 
-**Semantics are an application policy, not a framework feature.** The fixture increments `semantic_rev` when the customer message, open status, or owner changes. An internal UI color label increments a separate `metadata_rev` and never enters the model's prompt or authorization rule. Do not use a metadata exception for a field that can change a reply or permission.
+**The application decides which changes invalidate saved work.** The simulated helpdesk advances `semantic_rev` when the customer message, open status or owner changes. An internal color label advances a separate `metadata_rev` because it affects neither the model prompt nor permission to reply.
 
 ## Experimental design
 
@@ -34,15 +38,53 @@ These are four weights across three families, not four providers. Checkpoints an
 
 ## Measured results
 
+The full experiment covered **281 workflows**, including 280 deliberate app exits and one no-crash control. The four models completed **1,424 generations**.
+
+### What the simulated helpdesk accepted
+
+Across six ticket scenarios and two crash points, the blind and guarded approaches each ran against ten matched tickets per condition.
+
+| Recovery policy | Stale or ineligible proposals accepted | Current proposals accepted | Closed or reassigned tickets suppressed |
+| --- | ---: | ---: | ---: |
+| Blind resume | 80 of 120 | 40 of 120 | 0 of 120 |
+| Revision-aware recovery with a check at acceptance | 0 of 120 | 80 of 120 | 40 of 120 |
+
+In the guarded workflow, the app stopped before proposing a reply on all 40 closed or reassigned tickets.
+
+### When the customer updated the ticket after the final read
+
+In **20 additional trials** with a final read and no check at acceptance, the simulator accepted all 20 outdated proposals. In the 20 matched guarded trials, it rejected every outdated proposal and accepted all 20 replacements built from the updated ticket.
+
+Those 20 guarded trials are included in the 120 guarded trials above.
+
+### How much model work ran again on unchanged tickets
+
+Both approaches used the same ticket and acceptance checks. Each cell below shows model generations **after restart**, per trial. Each approach ran ten trials at each crash point.
+
+| Crash point | Resume the saved thread | Start the same graph over |
+| --- | ---: | ---: |
+| Draft returned before its result was saved | 2 | 4 |
+| Final review already saved | 0 | 4 |
+
+The simulator accepted a current proposal in all ten trials per approach at each crash point. The resume cases come from the guarded trials above. Starting over accounts for 20 additional trials.
+
+Each generation was capped at **12 output tokens**. We measured which model calls ran, which ticket revision they used and which proposals the simulator accepted. We did not evaluate reply quality, latency or billing.
+
+### Evidence
+
 See [the measured summary](evidence/results.md), [individual trial CSV](evidence/trials.csv), [machine-readable summary](evidence/summary.json), and complete [app](evidence/audit-app.jsonl.gz) / [model worker](evidence/audit-worker.jsonl.gz) audit traces. To run the evidence reporting scripts on the archived traces, decompress both files alongside the archives with `gzip -dk evidence/audit-*.jsonl.gz` from the article directory. `worker_batch` disambiguates generation IDs across separately started workers.
 
 ![Stale acceptance counts and the final-read race](evidence/ticket-revision-results.svg)
 
-We report a **current eligible acceptance** only when the accepted ticket snapshot matches revision/owner and policy at acceptance time. A blind acceptance after closing or reassignment counts as stale/ineligible, not as a successful current reply. **Intended suppression** means a closed or reassigned ticket received nothing; **false suppression** is a still-eligible ticket with no accepted proposal. Stale acceptances are separate from suppressions. Model-call counts are actual CPU executions. They are not HTTP retries alone, API costs, nor a latency comparison.
+A **current acceptance** means the proposal matched the live ticket's ID, revision, owner and eligibility when the simulator recorded its decision. An **intended suppression** means the app stopped because the ticket was closed or reassigned. A **false suppression** would leave an eligible ticket without an accepted proposal. Model-generation counts come from completed CPU inference calls.
 
 ## Reproduce
 
 Tested on Linux x86-64 with Python 3.12, SQLite 3.53.1, LangGraph 1.2.25, SQLite checkpoint saver 3.1.3 and llama-cpp-python 0.3.38. Configuration: CPU only, 768-token context, two inference and batch threads, temperature 0, seed 42, up to 12 output tokens. The public models total about 1.54 GB. Internet is needed initially for libraries and weights only. Run without Python's `-O` optimization because the harness uses assertions for validation. Windows users can try these Linux commands in WSL; native Windows was not tested.
+
+### Set up and run a pilot
+
+Run these commands from the `resume-the-right-ticket-revision` directory. The pilot runs each of the 28 crash conditions once, plus one no-crash control, for **29 workflows**. It then generates the evidence files, figures and report.
 
 ```bash
 python3.12 -m venv .venv
@@ -57,9 +99,28 @@ python render_figures.py output-pilot-evidence/trials.csv output-pilot-evidence
 python report_measured.py output-pilot-evidence
 ```
 
-For a smaller three-arm walkthrough, run `python run_matrix.py --demo-race --repeats 1 --skip-control --output output-race-demo`. Start with the three result lines in the console, then read each process trace and its `destination` events. Its subset does not go into the full-matrix merger. Simulator-only tests: `python -m unittest -v test_authority`.
+### Other ways to run the demo
 
-For all ten paired seeds, run `python run_matrix.py --repeats 10 --output output-full`, then provide `output-full` to `merge_evidence.py`. To reproduce the faster batched execution in separate terminals, run seeds 1, 2–4, 5–7 and 8–10, using `--first-seed <start> --repeats <count>`; pass `--skip-control` to the last three commands. Give all four completed output folders to `merge_evidence.py`. Commands create new output folders and will not overwrite an existing trial run.
+Use a new output directory for each run.
+
+- **Acceptance-rule tests without model inference** — `python -m unittest -v test_authority`
+- **Quick checkpoint walkthrough** — `python run_matrix.py --repeats 1 --skip-control --output output-recovery-demo` runs all 28 crash conditions once and skips the no-crash control. Open `output-recovery-demo/trials.csv` and the corresponding app logs to compare saved and live revisions.
+- **Late-update walkthrough** — `python run_matrix.py --demo-race --repeats 1 --skip-control --output output-race-demo` runs three policies after the final review has been saved. Compare the blind, final-read-only and guarded results in the console and the `destination` events in each process trace.
+
+The evidence merger expects all 28 conditions and one no-crash control across its input directories. Use the pilot or full experiment for report generation.
+
+### Reproduce the full experiment
+
+Run all 28 crash conditions with ten matched tickets each, plus one no-crash control, for **281 workflows**. The following commands also regenerate the measured report and figures.
+
+```bash
+python run_matrix.py --repeats 10 --output output-full
+python merge_evidence.py --out output-full-evidence output-full
+python render_figures.py output-full-evidence/trials.csv output-full-evidence
+python report_measured.py output-full-evidence
+```
+
+To reproduce the faster batched execution in separate terminals, run seeds 1, 2–4, 5–7 and 8–10, using `--first-seed <start> --repeats <count>`; pass `--skip-control` to the last three commands. Give all four completed output folders to `merge_evidence.py`. Commands create new output folders and will not overwrite an existing trial run.
 
 ## What this does not prove
 
